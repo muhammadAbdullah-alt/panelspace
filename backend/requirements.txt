@@ -1,0 +1,8 @@
+Django
+djangorestframework
+django-cors-headers
+mysqlclient
+# Production serving (also installed locally, harmless on Windows)
+gunicorn
+whitenoise
+dj-database-url

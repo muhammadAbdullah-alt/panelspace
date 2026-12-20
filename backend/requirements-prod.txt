@@ -1,0 +1,10 @@
+# Production (Render/Docker) — no mysqlclient: the live database
+# is Postgres via DATABASE_URL, and mysqlclient needs C build
+# tools that slim images do not have.
+Django
+djangorestframework
+django-cors-headers
+gunicorn
+whitenoise
+dj-database-url
+psycopg[binary]

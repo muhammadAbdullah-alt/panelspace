@@ -1,7 +1,15 @@
 # PanelSpace — User / Admin / Superadmin Website
 
-A dynamic full-stack website built on your yesterday project:
-**React frontend + Django REST backend + MySQL database (XAMPP / phpMyAdmin).**
+**🔴 Live demo: https://panelspace-six.vercel.app**
+
+A dynamic full-stack website:
+**React frontend + Django REST backend**, with three role panels
+(User / Admin / Superadmin), separate login pages, and
+permissions enforced on the server.
+
+Database: **Neon Postgres** on the live deployment (Vercel);
+**MySQL (XAMPP / phpMyAdmin)** when run locally — same Django
+models either way.
 
 Pages: Home, About, Contact, Register, and **three separate login
 pages** leading to **three different panels**.

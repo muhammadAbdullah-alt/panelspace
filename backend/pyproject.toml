@@ -1,0 +1,27 @@
+[project]
+name = "panelspace-backend"
+version = "0.1.0"
+description = "PanelSpace Django API (React frontend is in ../frontend)"
+requires-python = ">=3.12"
+# Production (Vercel) dependencies only: the live database is
+# Neon Postgres via DATABASE_URL, so no mysqlclient here (it needs
+# C build tools). Local XAMPP/MySQL work still uses
+# requirements.txt, which includes mysqlclient.
+dependencies = [
+    "Django",
+    "djangorestframework",
+    "django-cors-headers",
+    "whitenoise",
+    "dj-database-url",
+    "psycopg[binary]",
+]
+
+[tool.uv]
+package = false
+
+# Vercel runs this build script for the backend project.
+# It migrates + seeds ONLY on production deploys, using the
+# direct (unpooled) Neon connection; preview builds skip the
+# database entirely so they can never touch production data.
+[tool.vercel.scripts]
+build = "sh vercel-build.sh"

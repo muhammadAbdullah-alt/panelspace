@@ -40,6 +40,14 @@ ALLOWED_HOSTS = env_list('ALLOWED_HOSTS', ['localhost', '127.0.0.1'])
 RENDER_HOSTNAME = os.environ.get('RENDER_EXTERNAL_HOSTNAME')
 if RENDER_HOSTNAME and RENDER_HOSTNAME not in ALLOWED_HOSTS:
     ALLOWED_HOSTS.append(RENDER_HOSTNAME)
+# Vercel tells the app its deployment + production hostnames.
+VERCEL_HOSTNAMES = [
+    os.environ.get('VERCEL_URL'),
+    os.environ.get('VERCEL_PROJECT_PRODUCTION_URL'),
+]
+for _host in VERCEL_HOSTNAMES:
+    if _host and _host not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append(_host)
 
 # Apps used in this project.
 # 'corsheaders'  -> lets React (different port) talk to Django
@@ -99,16 +107,21 @@ WSGI_APPLICATION = 'backend.wsgi.application'
 # Normal run: MySQL from XAMPP (database "fullstack", see phpMyAdmin).
 # If XAMPP is off and you only want to test, run with DB_ENGINE=sqlite
 # and Django uses a local db.sqlite3 file instead. Same code either way.
-# Production sets DATABASE_URL (Render Postgres). Local run uses
+# Production sets DATABASE_URL (Neon/Render Postgres). Local run uses
 # XAMPP MySQL, or DB_ENGINE=sqlite for a quick test. Same code.
 if os.environ.get('DATABASE_URL'):
     import dj_database_url
 
-    DATABASES = {
-        'default': dj_database_url.config(
-            conn_max_age=600, conn_health_checks=True
-        )
-    }
+    # On Vercel (serverless) do not hold connections open between
+    # requests; Neon's pooled DATABASE_URL does the pooling.
+    # DISABLE_SERVER_SIDE_CURSORS is required with PgBouncer
+    # transaction pooling (Neon's pooled endpoint).
+    _db = dj_database_url.config(
+        conn_max_age=0 if os.environ.get('VERCEL') else 600,
+        conn_health_checks=True,
+    )
+    _db['DISABLE_SERVER_SIDE_CURSORS'] = True
+    DATABASES = {'default': _db}
 elif os.environ.get('DB_ENGINE') == 'sqlite':
     DATABASES = {
         'default': {
@@ -158,6 +171,9 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 CSRF_TRUSTED_ORIGINS = env_list('CSRF_TRUSTED_ORIGINS', [])
 if RENDER_HOSTNAME:
     CSRF_TRUSTED_ORIGINS.append(f'https://{RENDER_HOSTNAME}')
+for _host in VERCEL_HOSTNAMES:
+    if _host:
+        CSRF_TRUSTED_ORIGINS.append(f'https://{_host}')
 
 # In production React is same-origin, so CORS is only for local
 # Vite dev (port 5173) calling Django (port 8000) directly.

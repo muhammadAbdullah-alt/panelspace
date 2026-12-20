@@ -202,6 +202,29 @@ Honest free-tier limits (Render docs, checked Dec 2026):
 - Local XAMPP/MySQL run is unchanged; production uses Postgres
   only because free hosts do not offer MySQL. Same Django models.
 
+### No-card alternative: Vercel + Neon (prepared 20 Dec 2026)
+
+Render asked this account for a credit card (temporary $1
+authorization) before creating the free Blueprint, so a
+no-card route is prepared as well. Nothing is deployed yet.
+
+- **Neon** free Postgres: $0, permanent, no credit card.
+  App uses the pooled `DATABASE_URL`; migrations use the
+  direct `DATABASE_URL_UNPOOLED`.
+- **Vercel** Hobby: $0, no credit card, personal/
+  non-commercial use only. Import this repo twice:
+  backend project with Root Directory `backend`
+  (`pyproject.toml` + `vercel-build.sh` migrate and seed on
+  production deploys only), frontend project with Root
+  Directory `frontend` (`frontend/vercel.json`) and
+  `VITE_API_BASE=https://<backend-url>/api`. Then set the
+  backend's `CORS_ALLOWED_ORIGINS` / `CSRF_TRUSTED_ORIGINS`
+  to the frontend URL and redeploy.
+- Secrets (`SECRET_KEY`, database URLs, `DEMO_*_PASSWORD`)
+  live only in the Vercel dashboard, Production environment
+  only — never in this repo. `seed_demo` refuses to run in
+  production without them.
+
 ## Tests
 13 automatic tests cover the permission matrix (who sees/edits/
 deletes whom, login-door matching, register-can't-be-admin):
